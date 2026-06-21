@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brief Sprint 1 — Mangkasir</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EA;
+    --paper-dim:#ECE7D8;
+    --ink:#211F1A;
+    --ink-soft:#6B665A;
+    --green:#1F4D3A;
+    --green-bright:#2FA86B;
+    --red:#C24430;
+    --line:#D8D2C0;
+    --white:#FFFDF8;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper-dim);
+    color:var(--ink);
+    font-family:'Manrope',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'JetBrains Mono',monospace;}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:0.001s !important; transition-duration:0.001s !important;} }
+
+  /* ===== layout shell ===== */
+  .app{
+    max-width:920px;
+    margin:0 auto;
+    padding:28px 18px 80px;
+  }
+  a{color:inherit;text-decoration:none;}
+
+  /* ===== receipt sheet ===== */
+  .receipt{
+    background:var(--paper);
+    position:relative;
+    box-shadow:0 30px 60px -30px rgba(33,31,26,0.45), 0 2px 0 rgba(33,31,26,0.05);
+  }
+  .zig-top, .zig-bottom{
+    height:14px;
+    background:
+      linear-gradient(135deg, var(--paper-dim) 50%, transparent 50%) 0 0/14px 14px,
+      linear-gradient(-135deg, var(--paper-dim) 50%, transparent 50%) 0 0/14px 14px;
+    background-repeat:repeat-x;
+  }
+  .zig-bottom{transform:scaleY(-1);}
+
+  /* ===== header / hero ===== */
+  .masthead{
+    padding:36px 32px 22px;
+    border-bottom:1px dashed var(--line);
+    text-align:center;
+  }
+  .store-name{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:800;
+    font-size:13px;
+    letter-spacing:0.32em;
+    color:var(--green);
+    margin:0 0 14px;
+  }
+  .hero-title{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:800;
+    font-size:clamp(30px, 6vw, 46px);
+    line-height:1.05;
+    margin:0 0 10px;
+    letter-spacing:-0.01em;
+  }
+  .hero-sub{
+    font-size:15px;
+    color:var(--ink-soft);
+    max-width:480px;
+    margin:0 auto 18px;
+    line-height:1.55;
+  }
+  .hero-meta{
+    display:flex;
+    justify-content:center;
+    gap:22px;
+    flex-wrap:wrap;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:var(--ink-soft);
+    border-top:1px dashed var(--line);
+    padding-top:14px;
+    margin-top:14px;
+  }
+  .hero-meta b{color:var(--ink);}
+
+  /* ===== timeline (printed line-items) ===== */
+  .section-label{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    color:var(--ink-soft);
+    padding:0 32px;
+    margin:30px 0 12px;
+  }
+  .timeline{
+    padding:0 32px 8px;
+  }
+  .tl-row{
+    display:grid;
+    grid-template-columns:96px 1fr auto;
+    gap:14px;
+    align-items:start;
+    padding:13px 0;
+    border-bottom:1px dotted var(--line);
+  }
+  .tl-row:last-child{border-bottom:none;}
+  .tl-day{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+    font-size:13px;
+    color:var(--green);
+  }
+  .tl-phase{font-size:14.5px;font-weight:700;}
+  .tl-desc{font-size:12.5px;color:var(--ink-soft);margin-top:2px;}
+  .tl-tag{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    padding:4px 9px;
+    border-radius:3px;
+    white-space:nowrap;
+    align-self:center;
+  }
+  .tag-plan{background:#E4ECE3;color:var(--green);}
+  .tag-exec{background:#F1E6D9;color:#8A5A28;}
+  .tag-dep{background:#F4DEDA;color:var(--red);}
+
+  /* ===== role grid ===== */
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:14px;
+    padding:6px 32px 30px;
+  }
+  @media (max-width:600px){ .grid{grid-template-columns:1fr;} }
+
+  .ticket{
+    display:block;
+    background:var(--white);
+    border:1px solid var(--line);
+    border-radius:2px;
+    padding:18px 18px 16px;
+    position:relative;
+    cursor:pointer;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+  }
+  .ticket:hover, .ticket:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 14px 26px -16px rgba(33,31,26,0.35);
+    border-color:var(--green-bright);
+    outline:none;
+  }
+  .ticket::after{
+    content:"";
+    position:absolute;
+    left:0;right:0;bottom:-1px;
+    height:1px;
+    background:repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 11px);
+  }
+  .ticket-no{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.12em;
+  }
+  .ticket-role{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:800;
+    font-size:18px;
+    margin:6px 0 8px;
+  }
+  .ticket-task{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    line-height:1.5;
+  }
+  .ticket-cta{
+    margin-top:12px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--green);
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .ticket-cta svg{width:12px;height:12px;transition:transform .18s ease;}
+  .ticket:hover .ticket-cta svg{transform:translateX(3px);}
+
+  .footer-strip{
+    text-align:center;
+    padding:22px 32px 30px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:10.5px;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+  }
+  .barcode{
+    height:34px;
+    margin:0 auto 10px;
+    width:70%;
+    max-width:300px;
+    background-image:repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 7px, transparent 7px 12px, var(--ink) 12px 13px, transparent 13px 17px);
+    opacity:0.85;
+  }
+
+  /* ===== detail pages ===== */
+  .page{display:none;}
+  .page.active{display:block;}
+  #home.active{display:block;}
+
+  .back-link{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    font-weight:700;
+    color:var(--green);
+    margin-bottom:16px;
+    cursor:pointer;
+  }
+  .detail-head{
+    padding:30px 32px 20px;
+    border-bottom:1px dashed var(--line);
+  }
+  .detail-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.2em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    margin:0 0 8px;
+  }
+  .detail-title{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:800;
+    font-size:clamp(24px,5vw,34px);
+    margin:0 0 8px;
+  }
+  .detail-task{
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.6;
+    max-width:560px;
+  }
+  .feature-list{
+    padding:24px 32px 10px;
+  }
+  .feature{
+    border:1px solid var(--line);
+    background:var(--white);
+    border-radius:3px;
+    padding:18px 20px;
+    margin-bottom:14px;
+  }
+  .feature-no{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--green);
+    font-weight:700;
+    letter-spacing:0.1em;
+  }
+  .feature-name{
+    font-weight:800;
+    font-size:16px;
+    margin:5px 0 8px;
+  }
+  .feature-desc{
+    font-size:13.5px;
+    color:var(--ink-soft);
+    line-height:1.65;
+  }
+  .feature-note{
+    margin-top:10px;
+    font-size:12.5px;
+    background:#F1E6D9;
+    color:#8A5A28;
+    padding:9px 12px;
+    border-radius:3px;
+    line-height:1.5;
+  }
+  .feature-link{
+    margin-top:12px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    font-weight:700;
+    color:var(--white);
+    background:var(--green);
+    padding:8px 13px;
+    border-radius:3px;
+  }
+  .feature-link:hover{background:var(--green-bright);}
+  .qa-tag{
+    display:inline-block;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:var(--red);
+    border:1px dashed var(--red);
+    padding:6px 10px;
+    border-radius:3px;
+    margin-top:10px;
+  }
+  .plain-block{
+    padding:6px 32px 30px;
+    font-size:14px;
+    color:var(--ink-soft);
+    line-height:1.7;
+  }
+  .plain-block strong{color:var(--ink);}
+  .stub{
+    padding:24px 32px 36px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ HOME ============ -->
+  <div class="page active" id="home">
+    <div class="receipt">
+      <div class="zig-top"></div>
+
+      <div class="masthead">
+        <p class="store-name">MANGKASIR · STRUK INTERNAL</p>
+        <h1 class="hero-title">BRIEF SPRINT 01</h1>
+        <p class="hero-sub">Mangkasir Improvement — fokus minggu ini: <strong>expand planning</strong> dan <strong>distribution</strong>. Pilih role di bawah untuk membaca brief lengkap.</p>
+        <div class="hero-meta">
+          <span>DURASI <b>1 MINGGU</b></span>
+          <span>TIM <b>8 ROLE</b></span>
+          <span>STATUS <b>IN PROGRESS</b></span>
+        </div>
+      </div>
+
+      <p class="section-label">— Timeline Sprint —</p>
+      <div class="timeline">
+        <div class="tl-row">
+          <span class="tl-day mono">JUM'AT</span>
+          <div><div class="tl-phase">Planning</div><div class="tl-desc">Penyusunan brief tiap role & alignment scope sprint.</div></div>
+          <span class="tl-tag tag-plan">Planning</span>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">SENIN</span>
+          <div><div class="tl-phase">Planning</div><div class="tl-desc">Finalisasi brief, breakdown task, dan kesepakatan timeline kerja.</div></div>
+          <span class="tl-tag tag-plan">Planning</span>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">SELASA</span>
+          <div><div class="tl-phase">Executing</div><div class="tl-desc">Eksekusi pengerjaan fitur & task oleh masing-masing role.</div></div>
+          <span class="tl-tag tag-exec">Executing</span>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">RABU</span>
+          <div><div class="tl-phase">Executing</div><div class="tl-desc">Lanjutan eksekusi, QA internal, dan penyelesaian task tersisa.</div></div>
+          <span class="tl-tag tag-exec">Executing</span>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">KAMIS</span>
+          <div><div class="tl-phase">Deployment &amp; Evaluation</div><div class="tl-desc">Rilis hasil sprint dan evaluasi pencapaian bersama tim.</div></div>
+          <span class="tl-tag tag-dep">Deploy</span>
+        </div>
+      </div>
+
+      <p class="section-label">— Pilih Brief Role —</p>
+      <div class="grid">
+
+        <a class="ticket" onclick="goTo('backend')" tabindex="0">
+          <div class="ticket-no mono">NO. 01 / ENGINEERING</div>
+          <div class="ticket-role">Backend</div>
+          <div class="ticket-task">Mencari tahu apakah suatu fitur bisa diterapkan atau tidak — 4 fitur untuk dikaji.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('frontend')" tabindex="0">
+          <div class="ticket-no mono">NO. 02 / ENGINEERING</div>
+          <div class="ticket-role">Frontend Mobile</div>
+          <div class="ticket-task">Stabilkan versi yang ada, deploy, lalu lanjut ke UX improvement.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('frontendweb')" tabindex="0">
+          <div class="ticket-no mono">NO. 03 / ENGINEERING</div>
+          <div class="ticket-role">Frontend Web</div>
+          <div class="ticket-task">Review dashboard referensi, coba versi terbaru Mangkasir di tablet, dan dokumentasikan perbedaannya.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('marketing')" tabindex="0">
+          <div class="ticket-no mono">NO. 04 / GROWTH</div>
+          <div class="ticket-role">Marketing</div>
+          <div class="ticket-task">Optimalisasi listing Google Play Store agar mudah ditemukan.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('content')" tabindex="0">
+          <div class="ticket-no mono">NO. 05 / CREATIVE</div>
+          <div class="ticket-role">Content Creator</div>
+          <div class="ticket-task">Rencana video dan eksekusi pembuatan video.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('stakeholder')" tabindex="0">
+          <div class="ticket-no mono">NO. 06 / BUSINESS</div>
+          <div class="ticket-role">Stakeholder</div>
+          <div class="ticket-task">Memastikan model monetisasi aplikasi dan perizinan open marketing.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('mvp')" tabindex="0">
+          <div class="ticket-no mono">NO. 07 / RESEARCH</div>
+          <div class="ticket-role">MVP Retail &amp; FnB</div>
+          <div class="ticket-task">Riset aplikasi Eqiozmart untuk benchmark fitur retail.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+        <a class="ticket" onclick="goTo('qa')" tabindex="0">
+          <div class="ticket-no mono">NO. 08 / ENGINEERING</div>
+          <div class="ticket-role">Quality Assurance</div>
+          <div class="ticket-task">Memastikan mobile app berjalan stabil dan sesuai dengan tiket untuk frontend.</div>
+          <div class="ticket-cta">LIHAT BRIEF <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
+        </a>
+
+      </div>
+
+      <div class="footer-strip">
+        <div class="barcode"></div>
+        SPRINT-01 · MANGKASIR INTERNAL DOCUMENT · SIMPAN STRUK INI
+      </div>
+
+      <div class="zig-bottom"></div>
+    </div>
+  </div>
+
+  <!-- ============ BACKEND ============ -->
+  <div class="page" id="backend">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 01</p>
+        <h2 class="detail-title">Backend</h2>
+        <p class="detail-task">Tugas utama: <strong>mencari tahu apakah suatu fitur bisa diterapkan atau tidak.</strong> Empat fitur di bawah perlu dikaji kelayakan teknis dan biayanya.</p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">FITUR 01</div>
+          <div class="feature-name">Manual Input (Manual Transaksi)</div>
+          <div class="feature-desc">User bisa input transaksi tanpa harus ada produknya — bisa memasukkan harga jual dan nama entitas yang dijual secara manual, lalu otomatis tersusun di cart dan bisa langsung dijual.</div>
+          <div class="feature-note">Pertanyaan kajian: kalau ditambahkan input harga modal, apakah bisa? Harga modal bersifat opsional.</div>
+          <a class="feature-link" href="https://canva.link/0tbmc3wdhl7qp5t" target="_blank" rel="noopener">LIHAT VIDEO DEMO &rarr;</a>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">FITUR 02</div>
+          <div class="feature-name">Simpan Pesanan</div>
+          <div class="feature-desc">Ketika transaksi belum selesai dibayar, user bisa menyimpan pesanan terlebih dahulu, lalu menyelesaikan pembayarannya nanti setelah pelanggan benar-benar membayar.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">FITUR 03</div>
+          <div class="feature-name">Tambah Produk ke Semua Outlet</div>
+          <div class="feature-desc">Saat owner menambahkan produk baru, produk tersebut bisa langsung dibuat untuk semua outlet yang dimiliki, namun owner tetap bisa memilih outlet mana saja yang ingin diset produk tersebut.</div>
+          <a class="feature-link" href="https://canva.link/4c8to5kgkxhuqqa" target="_blank" rel="noopener">LIHAT VIDEO DEMO &rarr;</a>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">FITUR 04</div>
+          <div class="feature-name">Daftar Menggunakan No. HP</div>
+          <div class="feature-desc">Pendaftaran user menggunakan nomor HP sebagai opsi selain email, dengan OTP yang dikirim melalui SMS.</div>
+          <div class="feature-note">Pertanyaan kajian: apakah cost yang diperlukan untuk SMS OTP lebih besar? Apakah memungkinkan diimplementasikan dengan sistem yang sudah ada, sebagai opsi pendaftaran tambahan?</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FRONTEND ============ -->
+  <div class="page" id="frontend">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 02</p>
+        <h2 class="detail-title">Frontend Mobile</h2>
+        <p class="detail-task">Tugas utama: <strong>memastikan versi yang ada stabil tanpa error dan deploy</strong>, baru dilanjutkan dengan UX improvement.</p>
+      </div>
+
+      <p class="section-label">— Urutan Pengerjaan —</p>
+      <div class="timeline">
+        <div class="tl-row">
+          <span class="tl-day mono">01</span>
+          <div><div class="tl-phase">Selesaikan perubahan terakhir</div><div class="tl-desc">Management toko dan management struk.</div></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">02</span>
+          <div><div class="tl-phase">Perbaiki bug</div><div class="tl-desc">Bug kategori yang tidak bisa lebih dari 10.</div></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">03</span>
+          <div><div class="tl-phase">Deploy</div><div class="tl-desc">Rilis versi stabil ke production.</div></div>
+        </div>
+        <div class="tl-row">
+          <span class="tl-day mono">04</span>
+          <div><div class="tl-phase">UX Improvement</div><div class="tl-desc">Lanjut ke 3 perbaikan UX di bawah.</div></div>
+        </div>
+      </div>
+
+      <p class="section-label">— UX Improvement —</p>
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">UX 01</div>
+          <div class="feature-name">Orientasi Tablet Fix Landscape</div>
+          <div class="feature-desc">Ketika user membuka aplikasi di tablet, layar otomatis terkunci di mode landscape dan tidak bisa diubah ke potret.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-no">UX 02</div>
+          <div class="feature-name">Initial Screen ke Halaman Transaksi</div>
+          <div class="feature-desc">Saat pertama kali dibuka di tablet maupun mobile, aplikasi langsung menuju halaman transaksi, bukan ke halaman home.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-no">UX 03</div>
+          <div class="feature-name">Button Add Product di Empty State</div>
+          <div class="feature-desc">Saat list transaksi belum memiliki produk, tambahkan button "add product" di tengah layar agar user lebih mudah menambahkan produk pertamanya.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MARKETING ============ -->
+  <div class="page" id="marketing">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 04</p>
+        <h2 class="detail-title">Marketing</h2>
+        <p class="detail-task">Tugas utama: <strong>optimalisasi Google Play Store listing.</strong></p>
+      </div>
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">TASK 01</div>
+          <div class="feature-name">Riset Judul, Deskripsi &amp; Tags</div>
+          <div class="feature-desc">Melakukan riset terhadap judul, deskripsi, dan tags yang paling efektif untuk listing aplikasi di Google Play Store.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-no">TASK 02</div>
+          <div class="feature-name">Optimasi Kata Kunci "Kasir"</div>
+          <div class="feature-desc">Mengoptimalkan listing agar Mangkasir muncul di halaman awal pencarian ketika user mengetik kata kunci "kasir".</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CONTENT CREATOR ============ -->
+  <div class="page" id="content">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 05</p>
+        <h2 class="detail-title">Content Creator</h2>
+        <p class="detail-task">Tugas utama: <strong>rencana video dan eksekusi pembuatan video.</strong></p>
+      </div>
+      <div class="plain-block">
+        Susun rencana konten video untuk sprint ini — mulai dari ide, storyboard ringkas, hingga jadwal syuting dan publikasi — kemudian eksekusi pembuatan videonya sesuai rencana yang telah disusun.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ STAKEHOLDER ============ -->
+  <div class="page" id="stakeholder">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 06</p>
+        <h2 class="detail-title">Stakeholder</h2>
+        <p class="detail-task">Tugas utama: <strong>memastikan monetisasi aplikasi dan perizinan open marketing.</strong></p>
+      </div>
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">TASK 01</div>
+          <div class="feature-name">Model Monetisasi Aplikasi</div>
+          <div class="feature-desc">Menentukan apakah Mangkasir akan menggunakan konsep freemium atau trial.</div>
+        </div>
+        <div class="feature">
+          <div class="feature-no">TASK 02</div>
+          <div class="feature-name">Perluasan Market</div>
+          <div class="feature-desc">Mengevaluasi kemungkinan memperluas market dengan menyebarkan aplikasi secara lebih masif, sehingga feedback yang diterima tim bisa lebih meluas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MVP RETAIL & FNB ============ -->
+  <div class="page" id="mvp">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 07</p>
+        <h2 class="detail-title">MVP Retail &amp; MVP F&amp;B</h2>
+        <p class="detail-task">Tugas utama: <strong>coba aplikasi Eqiozmart, tonton tutorialnya, dan buatkan list fiturnya.</strong></p>
+      </div>
+      <div class="plain-block">
+        Eqiozmart adalah aplikasi retail yang sangat lengkap untuk kebutuhan retail. Gunakan aplikasinya secara langsung dan tonton seluruh tutorial yang tersedia, lalu dokumentasikan daftar fitur yang ditemukan sebagai bahan benchmark untuk MVP Retail dan MVP F&amp;B Mangkasir.
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ QUALITY ASSURANCE ============ -->
+  <div class="page" id="qa">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 08</p>
+        <h2 class="detail-title">Quality Assurance</h2>
+        <p class="detail-task">Tugas utama: <strong>memastikan mobile app berjalan dengan stabil dan sesuai dengan tiket untuk frontend.</strong></p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">QA 01</div>
+          <div class="feature-name">Verifikasi Kestabilan Mobile App</div>
+          <div class="feature-desc">Memastikan tidak ada error atau crash pada flow utama aplikasi mobile, termasuk pada perubahan terakhir di management toko dan management struk, sebelum dan setelah deploy.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">QA 02</div>
+          <div class="feature-name">Verifikasi Bug Fix</div>
+          <div class="feature-desc">Memastikan bug kategori yang tidak bisa lebih dari 10 sudah benar-benar teratasi dan tidak memunculkan regresi di bagian lain.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">QA 03</div>
+          <div class="feature-name">Testing Sesuai Tiket Frontend</div>
+          <div class="feature-desc">Mengecek setiap hasil pengerjaan frontend satu per satu sesuai detail tiket yang dibuat — termasuk 3 UX improvement: orientasi tablet fix landscape, initial screen ke halaman transaksi, dan button add product di empty state — untuk memastikan hasilnya sesuai acceptance criteria.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">QA 04</div>
+          <div class="feature-name">Regression Check Sebelum Rilis</div>
+          <div class="feature-desc">Melakukan pengecekan ulang terhadap fitur-fitur lama yang berpotensi terdampak oleh perubahan baru, sebelum aplikasi resmi di-deploy ke production.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ FRONTEND WEB ============ -->
+  <div class="page" id="frontendweb">
+    <div class="receipt">
+      <div class="zig-top"></div>
+      <div class="stub">
+        <span class="back-link" onclick="goTo('home')">&larr; KEMBALI KE BRIEF SPRINT</span>
+      </div>
+      <div class="detail-head">
+        <p class="detail-eyebrow">Brief Role · No. 03</p>
+        <h2 class="detail-title">Frontend Web</h2>
+        <p class="detail-task">Tugas utama: <strong>review dashboard aplikasi yang menjadi referensi tujuan</strong>, lalu bandingkan dengan kondisi dashboard Mangkasir saat ini.</p>
+      </div>
+
+      <div class="feature-list">
+        <div class="feature">
+          <div class="feature-no">TASK 01</div>
+          <div class="feature-name">Review Dashboard Referensi</div>
+          <div class="feature-desc">Mempelajari dashboard aplikasi yang menjadi referensi tujuan, sebagai gambaran arah desain dan fitur yang ingin dicapai untuk dashboard Mangkasir.</div>
+          <a class="feature-link" href="https://canva.link/l19wt78vtvk6w7z" target="_blank" rel="noopener">LIHAT DEMO REFERENSI &rarr;</a>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">TASK 02</div>
+          <div class="feature-name">Coba Mangkasir Versi Terbaru di Tablet</div>
+          <div class="feature-desc">Download dan install Mangkasir versi terbaru, lalu coba langsung digunakan di tablet untuk merasakan flow dan fitur-fitur terkini dari sisi aplikasi.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">TASK 03</div>
+          <div class="feature-name">Review Perubahan yang Belum Diterapkan di Web</div>
+          <div class="feature-desc">Mengidentifikasi perubahan-perubahan terbaru pada aplikasi yang ternyata belum diterapkan di dashboard website, karena dashboard selama ini belum mengikuti update aplikasi terbaru.</div>
+        </div>
+
+        <div class="feature">
+          <div class="feature-no">TASK 04</div>
+          <div class="feature-name">Dokumen Perbandingan</div>
+          <div class="feature-desc">Menyusun dokumen yang memuat dua perbandingan: <strong>(1)</strong> perbedaan dashboard Mangkasir dengan dashboard referensi lain, dan <strong>(2)</strong> perbedaan dashboard dengan aplikasi Mangkasir sendiri, sebagai dasar untuk menyelaraskan dashboard dengan kondisi aplikasi terkini.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function goTo(id){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({top:0, behavior:'smooth'});
+    history.replaceState(null, '', '#' + id);
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    const hash = location.hash.replace('#','');
+    if (hash && document.getElementById(hash)) goTo(hash);
+  });
+</script>
+</body>
+</html>
